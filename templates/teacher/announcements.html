@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+{% block title %}Manage Announcements - UMS{% endblock %}
+{% block extra_css %}
+<style>
+    .page-header {
+        background: linear-gradient(135deg, #78350f, #b45309, #f59e0b);
+        border-radius: 28px; padding: 40px 44px; color: white; margin-bottom: 32px;
+        position: relative; overflow: hidden;
+    }
+    .page-header::before {
+        content: ''; position: absolute; top: -60px; right: -40px;
+        width: 220px; height: 220px; border-radius: 50%;
+        background: rgba(255,255,255,0.06); animation: orbFloat 8s ease-in-out infinite;
+    }
+    .page-header h1 { font-weight: 800; font-size: 1.8rem; margin-bottom: 6px; position: relative; z-index: 1; }
+    .page-header p { opacity: 0.85; position: relative; z-index: 1; }
+    .header-actions { display: flex; gap: 12px; margin-top: 18px; position: relative; z-index: 1; }
+    .btn-add {
+        display: inline-flex; align-items: center; gap: 8px; padding: 12px 24px;
+        background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.3);
+        color: white; border-radius: 14px; font-weight: 700; font-size: 0.9rem;
+        text-decoration: none; transition: var(--transition); backdrop-filter: blur(8px);
+    }
+    .btn-add:hover { background: rgba(255,255,255,0.3); transform: translateY(-2px); color: white; }
+
+    .announce-list { display: flex; flex-direction: column; gap: 18px; }
+    .announce-card {
+        background: white; border-radius: 22px; overflow: hidden;
+        box-shadow: 0 8px 30px rgba(0,0,0,0.06); transition: var(--transition);
+        border: 1px solid rgba(0,0,0,0.04);
+    }
+    .announce-card:hover { transform: translateY(-4px); box-shadow: 0 16px 45px rgba(0,0,0,0.1); }
+    .announce-top {
+        padding: 24px 28px; display: flex; align-items: flex-start; gap: 16px;
+    }
+    .announce-priority {
+        padding: 5px 12px; border-radius: 8px; font-size: 0.72rem;
+        font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; white-space: nowrap;
+    }
+    .p-LOW { background: #dcfce7; color: #16a34a; }
+    .p-MEDIUM { background: #fef3c7; color: #d97706; }
+    .p-HIGH { background: #fee2e2; color: #dc2626; }
+    .p-URGENT { background: #dc2626; color: white; }
+    .announce-top h3 { font-weight: 700; font-size: 1.05rem; color: var(--dark); margin-bottom: 6px; flex: 1; }
+    .announce-body { padding: 0 28px 16px; }
+    .announce-body p { color: var(--gray); font-size: 0.9rem; line-height: 1.6; }
+    .announce-footer {
+        padding: 14px 28px; background: #f8fafc; border-top: 1px solid #f1f5f9;
+        display: flex; align-items: center; justify-content: space-between;
+    }
+    .announce-meta { font-size: 0.8rem; color: var(--gray-light); display: flex; align-items: center; gap: 14px; }
+    .announce-tags { display: flex; gap: 8px; }
+    .announce-tag {
+        padding: 4px 12px; border-radius: 8px; font-size: 0.78rem; font-weight: 600;
+        background: #eef2ff; color: #4338ca;
+    }
+    .announce-tag.global { background: #fef3c7; color: #92400e; }
+    .btn-delete-sm {
+        display: inline-flex; align-items: center; gap: 6px; padding: 7px 16px;
+        background: #fee2e2; color: #dc2626; border-radius: 10px;
+        font-weight: 600; font-size: 0.78rem; text-decoration: none;
+        transition: var(--transition);
+    }
+    .btn-delete-sm:hover { background: #fecaca; transform: translateY(-1px); }
+
+    .empty-state {
+        text-align: center; padding: 60px 24px; background: white;
+        border-radius: 22px; box-shadow: 0 8px 30px rgba(0,0,0,0.04);
+    }
+    .empty-state i { font-size: 3.5rem; color: var(--gray-light); margin-bottom: 16px; }
+    .empty-state p { color: var(--gray); font-size: 0.95rem; margin-bottom: 20px; }
+    .btn-primary-cta {
+        display: inline-flex; align-items: center; gap: 8px;
+        padding: 12px 28px; background: linear-gradient(135deg, #f59e0b, #d97706);
+        color: white; border-radius: 14px; font-weight: 700; font-size: 0.92rem;
+        text-decoration: none; transition: var(--transition);
+    }
+    .btn-primary-cta:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(245,158,11,0.35); color: white; }
+    .btn-back {
+        display: inline-flex; align-items: center; gap: 8px;
+        padding: 12px 24px; background: #f1f5f9; color: var(--dark);
+        border-radius: 14px; font-weight: 600; font-size: 0.9rem;
+        text-decoration: none; transition: var(--transition); margin-top: 20px;
+    }
+    .btn-back:hover { background: #e2e8f0; }
+</style>
+{% endblock %}
+{% block content %}
+<div class="stagger-children">
+    <div class="page-header">
+        <h1><i class="fas fa-bullhorn me-2"></i>Manage Announcements</h1>
+        <p>Create and manage announcements for your students</p>
+        <div class="header-actions">
+            <a href="{% url 'add_announcement' %}" class="btn-add"><i class="fas fa-plus"></i> New Announcement</a>
+        </div>
+    </div>
+
+    {% if announcements %}
+    <div class="announce-list">
+        {% for ann in announcements %}
+        <div class="announce-card scroll-reveal">
+            <div class="announce-top">
+                <div style="flex:1;">
+                    <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+                        <h3 style="margin:0;flex:1;">{{ ann.title }}</h3>
+                        <span class="announce-priority p-{{ ann.priority }}">{{ ann.get_priority_display }}</span>
+                    </div>
+                </div>
+            </div>
+            <div class="announce-body">
+                <p>{{ ann.content }}</p>
+            </div>
+            <div class="announce-footer">
+                <div style="display:flex;align-items:center;gap:14px;">
+                    <div class="announce-meta">
+                        <span><i class="fas fa-clock me-1"></i>{{ ann.created_at|timesince }} ago</span>
+                    </div>
+                    <div class="announce-tags">
+                        {% if ann.course %}
+                        <span class="announce-tag"><i class="fas fa-book me-1"></i>{{ ann.course.course_name }}</span>
+                        {% endif %}
+                        {% if ann.is_global %}
+                        <span class="announce-tag global"><i class="fas fa-globe me-1"></i>Global</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <a href="{% url 'delete_announcement' ann.id %}" class="btn-delete-sm"
+                   onclick="return confirm('Delete this announcement?');">
+                    <i class="fas fa-trash-alt"></i> Delete
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state scroll-reveal">
+        <i class="fas fa-bullhorn"></i>
+        <p>No announcements yet. Create your first one!</p>
+        <a href="{% url 'add_announcement' %}" class="btn-primary-cta"><i class="fas fa-plus"></i> New Announcement</a>
+    </div>
+    {% endif %}
+
+    <a href="{% url 'teacher_dashboard' %}" class="btn-back"><i class="fas fa-arrow-left"></i> Back to Dashboard</a>
+</div>
+{% endblock %}

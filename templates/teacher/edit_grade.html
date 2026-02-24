@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Edit Grade - UMS{% endblock %}
+{% block extra_css %}
+<style>
+    .page-header {
+        background: linear-gradient(135deg, #312e81, #4338ca, #6366f1);
+        border-radius: 28px; padding: 40px 44px; color: white; margin-bottom: 32px;
+        position: relative; overflow: hidden;
+    }
+    .page-header::before {
+        content: ''; position: absolute; top: -60px; right: -40px;
+        width: 200px; height: 200px; border-radius: 50%;
+        background: rgba(255,255,255,0.06); animation: orbFloat 8s ease-in-out infinite;
+    }
+    .page-header h1 { font-weight: 800; font-size: 1.8rem; margin-bottom: 6px; position: relative; z-index: 1; }
+    .page-header p { opacity: 0.85; position: relative; z-index: 1; }
+    .info-chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; position: relative; z-index: 1; }
+    .chip {
+        background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.2);
+        padding: 6px 16px; border-radius: 50px; font-size: 0.82rem; color: white;
+    }
+
+    .edit-card {
+        background: white; border-radius: 22px; padding: 36px;
+        box-shadow: 0 8px 30px rgba(0,0,0,0.06); max-width: 600px;
+    }
+    .edit-card label {
+        font-weight: 600; font-size: 0.84rem; color: var(--dark);
+        text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; display: block;
+    }
+    .edit-card input, .edit-card select {
+        width: 100%; padding: 13px 16px; border: 2px solid #e2e8f0;
+        border-radius: 14px; font-size: 0.95rem; transition: var(--transition);
+        font-family: 'Inter', sans-serif; background: #f8fafc; margin-bottom: 4px;
+    }
+    .edit-card input:focus, .edit-card select:focus {
+        border-color: var(--primary); box-shadow: 0 0 0 4px rgba(99,102,241,0.1); outline: none; background: white;
+    }
+    .edit-card p { margin-bottom: 20px; }
+    .edit-card .errorlist { list-style: none; padding: 0; margin: 4px 0 0; }
+    .edit-card .errorlist li { color: var(--accent); font-size: 0.83rem; font-weight: 500; }
+
+    .form-actions { display: flex; gap: 14px; margin-top: 28px; }
+    .btn-save {
+        padding: 13px 32px; background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+        color: white; border: none; border-radius: 14px; font-weight: 700; font-size: 0.95rem;
+        cursor: pointer; transition: var(--transition);
+    }
+    .btn-save:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(99,102,241,0.35); }
+    .btn-cancel {
+        padding: 13px 28px; background: #f1f5f9; color: var(--dark);
+        border: none; border-radius: 14px; font-weight: 600; font-size: 0.95rem;
+        cursor: pointer; transition: var(--transition); text-decoration: none;
+        display: inline-flex; align-items: center; gap: 8px;
+    }
+    .btn-cancel:hover { background: #e2e8f0; }
+</style>
+{% endblock %}
+{% block content %}
+<div class="stagger-children">
+    <div class="page-header">
+        <h1><i class="fas fa-edit me-2"></i>Edit Grade</h1>
+        <p>Update grade for this student</p>
+        <div class="info-chips">
+            <span class="chip"><i class="fas fa-user me-1"></i> {{ student.user.username }}</span>
+            <span class="chip"><i class="fas fa-id-badge me-1"></i> {{ student.roll_number }}</span>
+            <span class="chip"><i class="fas fa-book me-1"></i> {{ course.course_name }}</span>
+        </div>
+    </div>
+
+    <div class="edit-card scroll-reveal">
+        <form method="POST">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <div class="form-actions">
+                <button type="submit" class="btn-save"><i class="fas fa-save me-2"></i>Update Grade</button>
+                <a href="{% url 'view_grades' course.id %}" class="btn-cancel"><i class="fas fa-arrow-left"></i> Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

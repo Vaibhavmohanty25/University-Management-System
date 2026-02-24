@@ -1,0 +1,218 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard - UMS{% endblock %}
+{% block extra_css %}
+<style>
+    .admin-hero {
+        background: linear-gradient(135deg, #1e1b4b 0%, #312e81 30%, #4338ca 60%, #6366f1 100%);
+        border-radius: 28px; padding: 48px; color: white; position: relative;
+        overflow: hidden; margin-bottom: 36px;
+    }
+    .admin-hero::before {
+        content: ''; position: absolute; top: -80px; right: -60px;
+        width: 300px; height: 300px; border-radius: 50%;
+        background: rgba(255,255,255,0.05); animation: orbFloat 8s ease-in-out infinite;
+    }
+    .admin-hero::after {
+        content: ''; position: absolute; bottom: -40px; left: -30px;
+        width: 200px; height: 200px; border-radius: 50%;
+        background: rgba(255,255,255,0.04); animation: orbFloat 10s ease-in-out infinite reverse;
+    }
+    .admin-hero h1 { font-weight: 800; font-size: 2.2rem; margin-bottom: 8px; position: relative; z-index: 1; }
+    .admin-hero p { opacity: 0.85; font-size: 1.05rem; position: relative; z-index: 1; }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 24px; margin-bottom: 40px; }
+    .stat-card {
+        background: white; border-radius: 22px; padding: 30px;
+        box-shadow: 0 8px 30px rgba(0,0,0,0.06); position: relative; overflow: hidden;
+        transition: var(--transition); border: 1px solid rgba(0,0,0,0.04);
+    }
+    .stat-card:hover { transform: translateY(-6px); box-shadow: 0 20px 50px rgba(0,0,0,0.1); }
+    .stat-card .stat-icon {
+        width: 58px; height: 58px; border-radius: 16px; display: flex;
+        align-items: center; justify-content: center; font-size: 1.4rem;
+        margin-bottom: 18px;
+    }
+    .stat-card .stat-number { font-size: 2.2rem; font-weight: 800; color: var(--dark); }
+    .stat-card .stat-label { color: var(--gray); font-size: 0.85rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-top: 4px; }
+    .stat-card .stat-bar { height: 4px; border-radius: 4px; margin-top: 16px; }
+    .stat-card.students .stat-icon { background: linear-gradient(135deg, #dbeafe, #bfdbfe); color: #2563eb; }
+    .stat-card.students .stat-bar { background: linear-gradient(90deg, #3b82f6, #60a5fa); }
+    .stat-card.teachers .stat-icon { background: linear-gradient(135deg, #d1fae5, #a7f3d0); color: #059669; }
+    .stat-card.teachers .stat-bar { background: linear-gradient(90deg, #10b981, #34d399); }
+    .stat-card.courses .stat-icon { background: linear-gradient(135deg, #fce7f3, #fbcfe8); color: #db2777; }
+    .stat-card.courses .stat-bar { background: linear-gradient(90deg, #ec4899, #f472b6); }
+    .stat-card.announcements .stat-icon { background: linear-gradient(135deg, #fef3c7, #fde68a); color: #d97706; }
+    .stat-card.announcements .stat-bar { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+
+    .section-title {
+        font-weight: 800; font-size: 1.5rem; color: var(--dark); margin-bottom: 24px;
+        display: flex; align-items: center; gap: 12px;
+    }
+    .section-title i {
+        width: 40px; height: 40px; border-radius: 12px; display: flex;
+        align-items: center; justify-content: center; font-size: 1rem;
+    }
+
+    .mgmt-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; margin-bottom: 40px; }
+    .mgmt-card {
+        background: white; border-radius: 22px; padding: 32px; text-align: center;
+        box-shadow: 0 8px 30px rgba(0,0,0,0.06); transition: var(--transition);
+        border: 1px solid rgba(0,0,0,0.04); position: relative; overflow: hidden;
+    }
+    .mgmt-card::before {
+        content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        transition: height 0.4s var(--ease-bounce);
+    }
+    .mgmt-card:hover { transform: translateY(-6px); box-shadow: 0 20px 50px rgba(0,0,0,0.1); }
+    .mgmt-card:hover::before { height: 6px; }
+    .mgmt-card .mgmt-icon {
+        width: 72px; height: 72px; border-radius: 20px; display: flex;
+        align-items: center; justify-content: center; font-size: 1.8rem;
+        margin: 0 auto 18px;
+    }
+    .mgmt-card h3 { font-weight: 700; font-size: 1.15rem; color: var(--dark); margin-bottom: 8px; }
+    .mgmt-card p { color: var(--gray); font-size: 0.88rem; margin-bottom: 20px; }
+    .mgmt-card .mgmt-btn {
+        display: inline-flex; align-items: center; gap: 8px; padding: 10px 24px;
+        border-radius: 12px; font-weight: 600; font-size: 0.88rem; text-decoration: none;
+        transition: var(--transition); color: white;
+    }
+    .mgmt-card .mgmt-btn:hover { transform: translateY(-2px); }
+    .mgmt-card.students::before { background: linear-gradient(90deg, #3b82f6, #60a5fa); }
+    .mgmt-card.students .mgmt-icon { background: linear-gradient(135deg, #dbeafe, #bfdbfe); color: #2563eb; }
+    .mgmt-card.students .mgmt-btn { background: linear-gradient(135deg, #3b82f6, #2563eb); }
+    .mgmt-card.teachers::before { background: linear-gradient(90deg, #10b981, #34d399); }
+    .mgmt-card.teachers .mgmt-icon { background: linear-gradient(135deg, #d1fae5, #a7f3d0); color: #059669; }
+    .mgmt-card.teachers .mgmt-btn { background: linear-gradient(135deg, #10b981, #059669); }
+    .mgmt-card.courses::before { background: linear-gradient(90deg, #ec4899, #f472b6); }
+    .mgmt-card.courses .mgmt-icon { background: linear-gradient(135deg, #fce7f3, #fbcfe8); color: #db2777; }
+    .mgmt-card.courses .mgmt-btn { background: linear-gradient(135deg, #ec4899, #db2777); }
+    .mgmt-card.users::before { background: linear-gradient(90deg, #8b5cf6, #a78bfa); }
+    .mgmt-card.users .mgmt-icon { background: linear-gradient(135deg, #ede9fe, #ddd6fe); color: #7c3aed; }
+    .mgmt-card.users .mgmt-btn { background: linear-gradient(135deg, #8b5cf6, #7c3aed); }
+
+    .announce-list { display: flex; flex-direction: column; gap: 16px; }
+    .announce-item {
+        background: white; border-radius: 18px; padding: 24px 28px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.04); border-left: 4px solid;
+        transition: var(--transition); display: flex; align-items: flex-start; gap: 16px;
+    }
+    .announce-item:hover { transform: translateX(4px); box-shadow: 0 8px 30px rgba(0,0,0,0.08); }
+    .announce-item.priority-LOW { border-color: #22c55e; }
+    .announce-item.priority-MEDIUM { border-color: #f59e0b; }
+    .announce-item.priority-HIGH { border-color: #ef4444; }
+    .announce-item.priority-URGENT { border-color: #dc2626; }
+    .announce-item .announce-badge {
+        padding: 4px 10px; border-radius: 8px; font-size: 0.7rem;
+        font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; white-space: nowrap;
+    }
+    .announce-item.priority-LOW .announce-badge { background: #dcfce7; color: #16a34a; }
+    .announce-item.priority-MEDIUM .announce-badge { background: #fef3c7; color: #d97706; }
+    .announce-item.priority-HIGH .announce-badge { background: #fee2e2; color: #dc2626; }
+    .announce-item.priority-URGENT .announce-badge { background: #dc2626; color: white; }
+    .announce-item .announce-content h4 { font-weight: 700; font-size: 1rem; color: var(--dark); margin-bottom: 4px; }
+    .announce-item .announce-content p { color: var(--gray); font-size: 0.88rem; margin: 0; }
+    .announce-item .announce-meta { font-size: 0.78rem; color: var(--gray-light); margin-top: 6px; }
+
+    .empty-state {
+        text-align: center; padding: 48px 24px; background: white;
+        border-radius: 22px; box-shadow: 0 8px 30px rgba(0,0,0,0.04);
+    }
+    .empty-state i { font-size: 3rem; color: var(--gray-light); margin-bottom: 16px; }
+    .empty-state p { color: var(--gray); font-size: 0.95rem; }
+</style>
+{% endblock %}
+{% block content %}
+<div class="stagger-children">
+    <!-- Hero -->
+    <div class="admin-hero">
+        <h1><i class="fas fa-shield-alt me-2"></i>Admin Dashboard</h1>
+        <p>Manage the entire university system from one place</p>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid">
+        <div class="stat-card students scroll-reveal">
+            <div class="stat-icon"><i class="fas fa-user-graduate"></i></div>
+            <div class="stat-number counter" data-target="{{ admin_stats.total_students }}">0</div>
+            <div class="stat-label">Total Students</div>
+            <div class="stat-bar" style="width: 70%;"></div>
+        </div>
+        <div class="stat-card teachers scroll-reveal">
+            <div class="stat-icon"><i class="fas fa-chalkboard-teacher"></i></div>
+            <div class="stat-number counter" data-target="{{ admin_stats.total_teachers }}">0</div>
+            <div class="stat-label">Total Teachers</div>
+            <div class="stat-bar" style="width: 60%;"></div>
+        </div>
+        <div class="stat-card courses scroll-reveal">
+            <div class="stat-icon"><i class="fas fa-book-open"></i></div>
+            <div class="stat-number counter" data-target="{{ admin_stats.total_courses }}">0</div>
+            <div class="stat-label">Total Courses</div>
+            <div class="stat-bar" style="width: 80%;"></div>
+        </div>
+        <div class="stat-card announcements scroll-reveal">
+            <div class="stat-icon"><i class="fas fa-bullhorn"></i></div>
+            <div class="stat-number counter" data-target="{{ admin_stats.total_announcements }}">0</div>
+            <div class="stat-label">Announcements</div>
+            <div class="stat-bar" style="width: 50%;"></div>
+        </div>
+    </div>
+
+    <!-- Quick Management -->
+    <h2 class="section-title"><i style="background: linear-gradient(135deg, #dbeafe, #bfdbfe); color: #2563eb;">
+        <i class="fas fa-cogs"></i></i> Quick Management</h2>
+    <div class="mgmt-grid">
+        <div class="mgmt-card students scroll-reveal">
+            <div class="mgmt-icon"><i class="fas fa-user-graduate"></i></div>
+            <h3>Manage Students</h3>
+            <p>Add, edit or remove student records</p>
+            <a href="/admin/students/student/" class="mgmt-btn"><i class="fas fa-arrow-right"></i> Go to Students</a>
+        </div>
+        <div class="mgmt-card teachers scroll-reveal">
+            <div class="mgmt-icon"><i class="fas fa-chalkboard-teacher"></i></div>
+            <h3>Manage Teachers</h3>
+            <p>Handle faculty profiles and assignments</p>
+            <a href="/admin/teachers/teacher/" class="mgmt-btn"><i class="fas fa-arrow-right"></i> Go to Teachers</a>
+        </div>
+        <div class="mgmt-card courses scroll-reveal">
+            <div class="mgmt-icon"><i class="fas fa-book-open"></i></div>
+            <h3>Manage Courses</h3>
+            <p>Create courses and assign teachers</p>
+            <a href="/admin/courses/course/" class="mgmt-btn"><i class="fas fa-arrow-right"></i> Go to Courses</a>
+        </div>
+        <div class="mgmt-card users scroll-reveal">
+            <div class="mgmt-icon"><i class="fas fa-users-cog"></i></div>
+            <h3>Manage Users</h3>
+            <p>Control user accounts and access</p>
+            <a href="/admin/accounts/user/" class="mgmt-btn"><i class="fas fa-arrow-right"></i> Go to Users</a>
+        </div>
+    </div>
+
+    <!-- Announcements -->
+    <h2 class="section-title"><i style="background: linear-gradient(135deg, #fef3c7, #fde68a); color: #d97706;">
+        <i class="fas fa-bullhorn"></i></i> Recent Announcements</h2>
+    {% if announcements %}
+    <div class="announce-list">
+        {% for ann in announcements %}
+        <div class="announce-item priority-{{ ann.priority }} scroll-reveal">
+            <span class="announce-badge">{{ ann.get_priority_display }}</span>
+            <div class="announce-content">
+                <h4>{{ ann.title }}</h4>
+                <p>{{ ann.content|truncatewords:30 }}</p>
+                <div class="announce-meta">
+                    <i class="fas fa-user me-1"></i>{{ ann.author.username }}
+                    {% if ann.course %} &middot; <i class="fas fa-book me-1"></i>{{ ann.course.course_name }}{% endif %}
+                    &middot; <i class="fas fa-clock me-1"></i>{{ ann.created_at|timesince }} ago
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state scroll-reveal">
+        <i class="fas fa-bullhorn"></i>
+        <p>No announcements yet</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

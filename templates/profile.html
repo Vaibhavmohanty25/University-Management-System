@@ -1,0 +1,238 @@
+{% extends "base.html" %}
+{% block title %}My Profile - UMS{% endblock %}
+{% block extra_css %}
+<style>
+    .profile-hero {
+        background: linear-gradient(135deg, #1e1b4b 0%, #312e81 30%, #4f46e5 60%, #818cf8 100%);
+        border-radius: 28px; padding: 48px; color: white; position: relative;
+        overflow: hidden; margin-bottom: 36px; text-align: center;
+    }
+    .profile-hero::before {
+        content: ''; position: absolute; top: -80px; right: -60px;
+        width: 280px; height: 280px; border-radius: 50%;
+        background: rgba(255,255,255,0.05); animation: orbFloat 8s ease-in-out infinite;
+    }
+    .profile-hero::after {
+        content: ''; position: absolute; bottom: -50px; left: -40px;
+        width: 200px; height: 200px; border-radius: 50%;
+        background: rgba(255,255,255,0.04); animation: orbFloat 10s ease-in-out infinite reverse;
+    }
+    .profile-avatar {
+        width: 100px; height: 100px; border-radius: 50%;
+        background: rgba(255,255,255,0.15); backdrop-filter: blur(10px);
+        border: 3px solid rgba(255,255,255,0.3); display: flex;
+        align-items: center; justify-content: center; font-size: 2.5rem;
+        margin: 0 auto 18px; color: white; position: relative; z-index: 1;
+    }
+    .profile-hero h1 { font-weight: 800; font-size: 2rem; margin-bottom: 6px; position: relative; z-index: 1; }
+    .profile-hero .role-badge {
+        display: inline-block; background: rgba(255,255,255,0.2);
+        border: 1px solid rgba(255,255,255,0.3); padding: 6px 20px;
+        border-radius: 50px; font-weight: 600; font-size: 0.85rem;
+        backdrop-filter: blur(8px); position: relative; z-index: 1;
+    }
+
+    .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; margin-bottom: 36px; }
+    .info-card {
+        background: white; border-radius: 22px; padding: 32px;
+        box-shadow: 0 8px 30px rgba(0,0,0,0.06); transition: var(--transition);
+        border: 1px solid rgba(0,0,0,0.04);
+    }
+    .info-card:hover { transform: translateY(-4px); box-shadow: 0 16px 45px rgba(0,0,0,0.1); }
+    .info-card h3 {
+        font-weight: 700; font-size: 1.05rem; color: var(--dark); margin-bottom: 20px;
+        display: flex; align-items: center; gap: 10px; padding-bottom: 14px;
+        border-bottom: 2px solid #f1f5f9;
+    }
+    .info-card h3 .ic-icon {
+        width: 36px; height: 36px; border-radius: 10px; display: flex;
+        align-items: center; justify-content: center; font-size: 0.9rem;
+    }
+    .info-row { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #f8fafc; }
+    .info-row:last-child { border-bottom: 0; }
+    .info-label { font-weight: 600; font-size: 0.85rem; color: var(--gray); }
+    .info-value { font-weight: 700; font-size: 0.9rem; color: var(--dark); }
+
+    .section-title {
+        font-weight: 800; font-size: 1.4rem; color: var(--dark); margin-bottom: 22px;
+        display: flex; align-items: center; gap: 12px;
+    }
+    .section-title .st-icon {
+        width: 38px; height: 38px; border-radius: 12px; display: flex;
+        align-items: center; justify-content: center; font-size: 0.95rem;
+    }
+
+    .table-card {
+        background: white; border-radius: 22px; overflow: hidden;
+        box-shadow: 0 8px 30px rgba(0,0,0,0.06); margin-bottom: 36px;
+    }
+    .table-card table { width: 100%; border-collapse: collapse; }
+    .table-card th {
+        background: #f8fafc; padding: 14px 22px; font-weight: 700; font-size: 0.82rem;
+        text-transform: uppercase; letter-spacing: 0.5px; color: var(--gray);
+        text-align: left; border-bottom: 2px solid #f1f5f9;
+    }
+    .table-card td { padding: 14px 22px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+    .table-card tbody tr { transition: var(--transition); }
+    .table-card tbody tr:hover { background: #f8fafc; }
+
+    .course-code-badge {
+        display: inline-block; background: #eef2ff; color: #4f46e5;
+        padding: 3px 10px; border-radius: 8px; font-size: 0.78rem; font-weight: 600;
+    }
+    .grade-badge {
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 36px; height: 36px; border-radius: 10px; font-weight: 800; font-size: 0.88rem;
+    }
+    .grade-A { background: #dcfce7; color: #16a34a; }
+    .grade-B { background: #dbeafe; color: #2563eb; }
+    .grade-C { background: #fef3c7; color: #d97706; }
+    .grade-D { background: #fee2e2; color: #ef4444; }
+    .grade-F { background: #dc2626; color: white; }
+
+    .btn-back {
+        display: inline-flex; align-items: center; gap: 8px;
+        padding: 12px 24px; background: #f1f5f9; color: var(--dark);
+        border-radius: 14px; font-weight: 600; font-size: 0.9rem;
+        text-decoration: none; transition: var(--transition);
+    }
+    .btn-back:hover { background: #e2e8f0; }
+</style>
+{% endblock %}
+{% block content %}
+<div class="stagger-children">
+    <!-- Hero -->
+    <div class="profile-hero">
+        <div class="profile-avatar"><i class="fas fa-user"></i></div>
+        <h1>{{ user.username }}</h1>
+        <span class="role-badge">
+            {% if user.is_superuser %}
+                <i class="fas fa-shield-alt me-1"></i> Administrator
+            {% elif user.role == 'STUDENT' %}
+                <i class="fas fa-user-graduate me-1"></i> Student
+            {% elif user.role == 'TEACHER' %}
+                <i class="fas fa-chalkboard-teacher me-1"></i> Teacher
+            {% endif %}
+        </span>
+    </div>
+
+    <div class="info-grid">
+        <!-- Account Info -->
+        <div class="info-card scroll-reveal">
+            <h3><span class="ic-icon" style="background:linear-gradient(135deg,#eef2ff,#e0e7ff);color:#4338ca;">
+                <i class="fas fa-id-card"></i></span> Account Information</h3>
+            <div class="info-row">
+                <span class="info-label">Username</span>
+                <span class="info-value">{{ user.username }}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Email</span>
+                <span class="info-value">{{ user.email|default:"Not set" }}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">First Name</span>
+                <span class="info-value">{{ user.first_name|default:"Not set" }}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Last Name</span>
+                <span class="info-value">{{ user.last_name|default:"Not set" }}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Date Joined</span>
+                <span class="info-value">{{ user.date_joined|date:"M d, Y" }}</span>
+            </div>
+        </div>
+
+        <!-- Role-Specific Info -->
+        {% if student %}
+        <div class="info-card scroll-reveal">
+            <h3><span class="ic-icon" style="background:linear-gradient(135deg,#d1fae5,#a7f3d0);color:#059669;">
+                <i class="fas fa-user-graduate"></i></span> Student Details</h3>
+            <div class="info-row">
+                <span class="info-label">Roll Number</span>
+                <span class="info-value">{{ student.roll_number }}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Department</span>
+                <span class="info-value">{{ student.department }}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Semester</span>
+                <span class="info-value">{{ student.semester }}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Enrolled Courses</span>
+                <span class="info-value">{{ courses.count }}</span>
+            </div>
+        </div>
+        {% elif teacher %}
+        <div class="info-card scroll-reveal">
+            <h3><span class="ic-icon" style="background:linear-gradient(135deg,#d1fae5,#a7f3d0);color:#059669;">
+                <i class="fas fa-chalkboard-teacher"></i></span> Teacher Details</h3>
+            <div class="info-row">
+                <span class="info-label">Employee ID</span>
+                <span class="info-value">{{ teacher.employee_id }}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Department</span>
+                <span class="info-value">{{ teacher.department }}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Courses Teaching</span>
+                <span class="info-value">{{ courses.count }}</span>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Courses -->
+    {% if courses %}
+    <h2 class="section-title">
+        <span class="st-icon" style="background:linear-gradient(135deg,#dbeafe,#bfdbfe);color:#2563eb;">
+            <i class="fas fa-book-open"></i></span> 
+        {% if student %}Enrolled Courses{% else %}Assigned Courses{% endif %}</h2>
+    <div class="table-card scroll-reveal">
+        <table>
+            <thead>
+                <tr><th>Course</th><th>Code</th>
+                {% if student %}<th>Teacher</th>{% endif %}
+                <th>Credits</th></tr>
+            </thead>
+            <tbody>
+                {% for course in courses %}
+                <tr>
+                    <td style="font-weight:700;">{{ course.course_name }}</td>
+                    <td><span class="course-code-badge">{{ course.course_code }}</span></td>
+                    {% if student %}<td style="color:var(--gray);">{{ course.teacher.user.username|default:"N/A" }}</td>{% endif %}
+                    <td>{{ course.credits }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+
+    <!-- Grades (student only) -->
+    {% if grades %}
+    <h2 class="section-title">
+        <span class="st-icon" style="background:linear-gradient(135deg,#ede9fe,#ddd6fe);color:#7c3aed;">
+            <i class="fas fa-award"></i></span> My Grades</h2>
+    <div class="table-card scroll-reveal">
+        <table>
+            <thead><tr><th>Course</th><th>Marks</th><th>Grade</th></tr></thead>
+            <tbody>
+                {% for g in grades %}
+                <tr>
+                    <td style="font-weight:700;">{{ g.course.course_name }}</td>
+                    <td><strong>{{ g.marks }}</strong></td>
+                    <td><span class="grade-badge grade-{{ g.grade|first }}">{{ g.grade }}</span></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+
+    <a href="{% url 'dashboard' %}" class="btn-back"><i class="fas fa-arrow-left"></i> Back to Dashboard</a>
+</div>
+{% endblock %}

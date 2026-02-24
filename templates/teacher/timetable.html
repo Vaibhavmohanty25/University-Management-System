@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{% block title %}Manage Timetable - UMS{% endblock %}
+{% block extra_css %}
+<style>
+    .page-header {
+        background: linear-gradient(135deg, #831843, #be185d, #ec4899);
+        border-radius: 28px; padding: 40px 44px; color: white; margin-bottom: 32px;
+        position: relative; overflow: hidden;
+    }
+    .page-header::before {
+        content: ''; position: absolute; top: -60px; right: -40px;
+        width: 220px; height: 220px; border-radius: 50%;
+        background: rgba(255,255,255,0.06); animation: orbFloat 8s ease-in-out infinite;
+    }
+    .page-header h1 { font-weight: 800; font-size: 1.8rem; margin-bottom: 6px; position: relative; z-index: 1; }
+    .page-header p { opacity: 0.85; position: relative; z-index: 1; }
+    .header-actions { display: flex; gap: 12px; margin-top: 18px; position: relative; z-index: 1; }
+    .btn-add {
+        display: inline-flex; align-items: center; gap: 8px; padding: 12px 24px;
+        background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.3);
+        color: white; border-radius: 14px; font-weight: 700; font-size: 0.9rem;
+        text-decoration: none; transition: var(--transition); backdrop-filter: blur(8px);
+    }
+    .btn-add:hover { background: rgba(255,255,255,0.3); transform: translateY(-2px); color: white; }
+
+    .day-block { margin-bottom: 24px; }
+    .day-header {
+        display: flex; align-items: center; gap: 12px;
+        padding: 14px 24px; border-radius: 16px 16px 0 0;
+        font-weight: 700; font-size: 1rem;
+    }
+    .day-header.MON { background: linear-gradient(135deg, #eef2ff, #e0e7ff); color: #4338ca; }
+    .day-header.TUE { background: linear-gradient(135deg, #f0fdf4, #dcfce7); color: #059669; }
+    .day-header.WED { background: linear-gradient(135deg, #fefce8, #fef3c7); color: #b45309; }
+    .day-header.THU { background: linear-gradient(135deg, #fce7f3, #fbcfe8); color: #db2777; }
+    .day-header.FRI { background: linear-gradient(135deg, #ede9fe, #ddd6fe); color: #7c3aed; }
+    .day-header.SAT { background: linear-gradient(135deg, #f1f5f9, #e2e8f0); color: #475569; }
+    .day-header i { font-size: 1.1rem; }
+
+    .entries-list {
+        background: white; border-radius: 0 0 16px 16px;
+        box-shadow: 0 8px 30px rgba(0,0,0,0.06); overflow: hidden;
+        border: 1px solid rgba(0,0,0,0.04); border-top: 0;
+    }
+    .tt-entry {
+        display: flex; align-items: center; gap: 16px;
+        padding: 16px 24px; border-bottom: 1px solid #f1f5f9;
+        transition: var(--transition);
+    }
+    .tt-entry:last-child { border-bottom: 0; }
+    .tt-entry:hover { background: #fafafa; }
+    .tt-time {
+        display: flex; align-items: center; gap: 8px;
+        font-weight: 700; font-size: 0.88rem; color: var(--primary);
+        min-width: 140px;
+    }
+    .tt-time .time-icon {
+        width: 32px; height: 32px; border-radius: 8px;
+        background: #eef2ff; display: flex; align-items: center;
+        justify-content: center; font-size: 0.75rem; color: var(--primary);
+    }
+    .tt-course { flex: 1; }
+    .tt-course .name { font-weight: 700; color: var(--dark); }
+    .tt-course .code { font-size: 0.8rem; color: var(--gray); }
+    .tt-room {
+        background: #f1f5f9; padding: 6px 14px; border-radius: 8px;
+        font-size: 0.82rem; font-weight: 600; color: var(--gray);
+        display: flex; align-items: center; gap: 6px;
+    }
+    .btn-delete {
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 36px; height: 36px; border-radius: 10px;
+        background: #fee2e2; color: #dc2626; font-size: 0.85rem;
+        text-decoration: none; transition: var(--transition);
+    }
+    .btn-delete:hover { background: #fecaca; transform: scale(1.1); }
+
+    .empty-state {
+        text-align: center; padding: 60px 24px; background: white;
+        border-radius: 22px; box-shadow: 0 8px 30px rgba(0,0,0,0.04);
+    }
+    .empty-state i { font-size: 3.5rem; color: var(--gray-light); margin-bottom: 16px; }
+    .empty-state p { color: var(--gray); font-size: 0.95rem; margin-bottom: 20px; }
+    .btn-primary-cta {
+        display: inline-flex; align-items: center; gap: 8px;
+        padding: 12px 28px; background: linear-gradient(135deg, #db2777, #be185d);
+        color: white; border-radius: 14px; font-weight: 700; font-size: 0.92rem;
+        text-decoration: none; transition: var(--transition);
+    }
+    .btn-primary-cta:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(219,39,119,0.35); color: white; }
+    .btn-back {
+        display: inline-flex; align-items: center; gap: 8px;
+        padding: 12px 24px; background: #f1f5f9; color: var(--dark);
+        border-radius: 14px; font-weight: 600; font-size: 0.9rem;
+        text-decoration: none; transition: var(--transition); margin-top: 20px;
+    }
+    .btn-back:hover { background: #e2e8f0; }
+</style>
+{% endblock %}
+{% block content %}
+<div class="stagger-children">
+    <div class="page-header">
+        <h1><i class="fas fa-calendar-alt me-2"></i>Manage Timetable</h1>
+        <p>View and manage your weekly class schedule</p>
+        <div class="header-actions">
+            <a href="{% url 'add_timetable' %}" class="btn-add"><i class="fas fa-plus"></i> Add Time Slot</a>
+        </div>
+    </div>
+
+    {% if timetable_by_day %}
+    {% for day in timetable_by_day %}
+    <div class="day-block scroll-reveal">
+        <div class="day-header {{ day.day_code }}">
+            <i class="fas fa-calendar-day"></i> {{ day.day_name }}
+        </div>
+        <div class="entries-list">
+            {% for entry in day.entries %}
+            <div class="tt-entry">
+                <div class="tt-time">
+                    <span class="time-icon"><i class="fas fa-clock"></i></span>
+                    {{ entry.start_time|time:"H:i" }} - {{ entry.end_time|time:"H:i" }}
+                </div>
+                <div class="tt-course">
+                    <div class="name">{{ entry.course.course_name }}</div>
+                    <div class="code">{{ entry.course.course_code }}</div>
+                </div>
+                {% if entry.room %}
+                <span class="tt-room"><i class="fas fa-door-open"></i> {{ entry.room }}</span>
+                {% endif %}
+                <a href="{% url 'delete_timetable' entry.id %}" class="btn-delete" title="Delete"
+                   onclick="return confirm('Delete this timetable entry?');">
+                    <i class="fas fa-trash-alt"></i>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endfor %}
+    {% else %}
+    <div class="empty-state scroll-reveal">
+        <i class="fas fa-calendar-plus"></i>
+        <p>No timetable entries yet. Start by adding your first time slot!</p>
+        <a href="{% url 'add_timetable' %}" class="btn-primary-cta"><i class="fas fa-plus"></i> Add Time Slot</a>
+    </div>
+    {% endif %}
+
+    <a href="{% url 'teacher_dashboard' %}" class="btn-back"><i class="fas fa-arrow-left"></i> Back to Dashboard</a>
+</div>
+{% endblock %}

@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+{% block title %}Teacher Dashboard - UMS{% endblock %}
+{% block extra_css %}
+<style>
+    .teacher-hero {
+        background: linear-gradient(135deg, #064e3b 0%, #047857 30%, #059669 60%, #34d399 100%);
+        border-radius: 28px; padding: 48px; color: white; position: relative;
+        overflow: hidden; margin-bottom: 36px;
+    }
+    .teacher-hero::before {
+        content: ''; position: absolute; top: -80px; right: -60px;
+        width: 280px; height: 280px; border-radius: 50%;
+        background: rgba(255,255,255,0.06); animation: orbFloat 8s ease-in-out infinite;
+    }
+    .teacher-hero h1 { font-weight: 800; font-size: 2rem; margin-bottom: 6px; position: relative; z-index: 1; }
+    .teacher-hero p { opacity: 0.85; font-size: 1rem; position: relative; z-index: 1; }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 20px; margin-bottom: 36px; }
+    .stat-card {
+        background: white; border-radius: 22px; padding: 26px;
+        box-shadow: 0 8px 30px rgba(0,0,0,0.06); transition: var(--transition);
+        border: 1px solid rgba(0,0,0,0.04);
+    }
+    .stat-card:hover { transform: translateY(-5px); box-shadow: 0 16px 45px rgba(0,0,0,0.1); }
+    .stat-card .stat-icon {
+        width: 52px; height: 52px; border-radius: 14px; display: flex;
+        align-items: center; justify-content: center; font-size: 1.2rem; margin-bottom: 14px;
+    }
+    .stat-card .stat-number { font-size: 2rem; font-weight: 800; color: var(--dark); }
+    .stat-card .stat-label { color: var(--gray); font-size: 0.82rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px; }
+    .g1 .stat-icon { background: linear-gradient(135deg,#d1fae5,#a7f3d0); color: #059669; }
+    .g2 .stat-icon { background: linear-gradient(135deg,#dbeafe,#bfdbfe); color: #2563eb; }
+    .g3 .stat-icon { background: linear-gradient(135deg,#ede9fe,#ddd6fe); color: #7c3aed; }
+    .g4 .stat-icon { background: linear-gradient(135deg,#fef3c7,#fde68a); color: #d97706; }
+
+    .section-title {
+        font-weight: 800; font-size: 1.4rem; color: var(--dark); margin-bottom: 22px;
+        display: flex; align-items: center; gap: 12px;
+    }
+    .section-title .st-icon {
+        width: 38px; height: 38px; border-radius: 12px; display: flex;
+        align-items: center; justify-content: center; font-size: 0.95rem;
+    }
+
+    .course-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; margin-bottom: 40px; }
+    .course-card {
+        background: white; border-radius: 22px; overflow: hidden;
+        box-shadow: 0 8px 30px rgba(0,0,0,0.06); transition: var(--transition);
+        border: 1px solid rgba(0,0,0,0.04);
+    }
+    .course-card:hover { transform: translateY(-6px); box-shadow: 0 20px 50px rgba(0,0,0,0.1); }
+    .course-card-header {
+        padding: 24px 26px; position: relative;
+        background: linear-gradient(135deg, #f0fdf4, #dcfce7);
+    }
+    .course-card-header h3 { font-weight: 700; font-size: 1.1rem; color: var(--dark); margin-bottom: 4px; }
+    .course-card-header .cc-code {
+        display: inline-block; background: rgba(5,150,105,0.1); color: #059669;
+        padding: 3px 10px; border-radius: 8px; font-size: 0.78rem; font-weight: 600;
+    }
+    .course-card-header .cc-students {
+        position: absolute; top: 24px; right: 26px;
+        background: white; padding: 6px 14px; border-radius: 10px; font-size: 0.82rem;
+        font-weight: 600; color: var(--dark); box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    .course-card-body { padding: 20px 26px; }
+    .course-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .ca-btn {
+        display: flex; align-items: center; justify-content: center; gap: 8px;
+        padding: 11px 16px; border-radius: 12px; font-weight: 600; font-size: 0.84rem;
+        text-decoration: none; transition: var(--transition); text-align: center;
+    }
+    .ca-btn:hover { transform: translateY(-2px); }
+    .ca-btn.grade-enter { background: linear-gradient(135deg,#eef2ff,#e0e7ff); color: #4338ca; }
+    .ca-btn.grade-enter:hover { background: linear-gradient(135deg,#e0e7ff,#c7d2fe); }
+    .ca-btn.grade-view { background: linear-gradient(135deg,#ede9fe,#ddd6fe); color: #7c3aed; }
+    .ca-btn.grade-view:hover { background: linear-gradient(135deg,#ddd6fe,#c4b5fd); }
+    .ca-btn.att-mark { background: linear-gradient(135deg,#d1fae5,#a7f3d0); color: #059669; }
+    .ca-btn.att-mark:hover { background: linear-gradient(135deg,#a7f3d0,#6ee7b7); }
+    .ca-btn.att-view { background: linear-gradient(135deg,#fef3c7,#fde68a); color: #d97706; }
+    .ca-btn.att-view:hover { background: linear-gradient(135deg,#fde68a,#fcd34d); }
+
+    .quick-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin-bottom: 40px; }
+    .ql-card {
+        background: white; border-radius: 22px; padding: 28px; text-align: center;
+        box-shadow: 0 8px 30px rgba(0,0,0,0.06); transition: var(--transition);
+        text-decoration: none; color: var(--dark); border: 1px solid rgba(0,0,0,0.04);
+    }
+    .ql-card:hover { transform: translateY(-5px); box-shadow: 0 16px 45px rgba(0,0,0,0.1); }
+    .ql-card .ql-icon {
+        width: 64px; height: 64px; border-radius: 18px; display: flex;
+        align-items: center; justify-content: center; font-size: 1.5rem;
+        margin: 0 auto 14px;
+    }
+    .ql-card h4 { font-weight: 700; font-size: 1rem; margin-bottom: 6px; }
+    .ql-card p { color: var(--gray); font-size: 0.84rem; margin: 0; }
+    .ql-tt .ql-icon { background: linear-gradient(135deg,#fce7f3,#fbcfe8); color: #db2777; }
+    .ql-ann .ql-icon { background: linear-gradient(135deg,#fef3c7,#fde68a); color: #d97706; }
+    .ql-prof .ql-icon { background: linear-gradient(135deg,#dbeafe,#bfdbfe); color: #2563eb; }
+
+    .empty-state {
+        text-align: center; padding: 48px 24px; background: white;
+        border-radius: 22px; box-shadow: 0 8px 30px rgba(0,0,0,0.04);
+    }
+    .empty-state i { font-size: 3rem; color: var(--gray-light); margin-bottom: 16px; }
+</style>
+{% endblock %}
+{% block content %}
+<div class="stagger-children">
+    <!-- Hero -->
+    <div class="teacher-hero">
+        <h1><i class="fas fa-chalkboard-teacher me-2"></i>Teacher Dashboard</h1>
+        <p>Welcome back! Manage your courses, grades and attendance</p>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid">
+        <div class="stat-card g1 scroll-reveal">
+            <div class="stat-icon"><i class="fas fa-book-open"></i></div>
+            <div class="stat-number counter" data-target="{{ stats.total_courses }}">0</div>
+            <div class="stat-label">My Courses</div>
+        </div>
+        <div class="stat-card g2 scroll-reveal">
+            <div class="stat-icon"><i class="fas fa-user-graduate"></i></div>
+            <div class="stat-number counter" data-target="{{ stats.total_students }}">0</div>
+            <div class="stat-label">Total Students</div>
+        </div>
+        <div class="stat-card g3 scroll-reveal">
+            <div class="stat-icon"><i class="fas fa-award"></i></div>
+            <div class="stat-number counter" data-target="{{ stats.total_grades }}">0</div>
+            <div class="stat-label">Grades Entered</div>
+        </div>
+        <div class="stat-card g4 scroll-reveal">
+            <div class="stat-icon"><i class="fas fa-calendar-check"></i></div>
+            <div class="stat-number counter" data-target="{{ stats.total_attendance }}">0</div>
+            <div class="stat-label">Attendance Records</div>
+        </div>
+    </div>
+
+    <!-- Quick Links -->
+    <h2 class="section-title">
+        <span class="st-icon" style="background:linear-gradient(135deg,#fce7f3,#fbcfe8);color:#db2777;">
+            <i class="fas fa-bolt"></i></span> Quick Links</h2>
+    <div class="quick-links">
+        <a href="{% url 'manage_timetable' %}" class="ql-card ql-tt scroll-reveal">
+            <div class="ql-icon"><i class="fas fa-calendar-alt"></i></div>
+            <h4>Timetable</h4>
+            <p>Manage your class schedule</p>
+        </a>
+        <a href="{% url 'manage_announcements' %}" class="ql-card ql-ann scroll-reveal">
+            <div class="ql-icon"><i class="fas fa-bullhorn"></i></div>
+            <h4>Announcements</h4>
+            <p>Post and manage announcements</p>
+        </a>
+        <a href="{% url 'profile' %}" class="ql-card ql-prof scroll-reveal">
+            <div class="ql-icon"><i class="fas fa-user-circle"></i></div>
+            <h4>My Profile</h4>
+            <p>View your profile information</p>
+        </a>
+    </div>
+
+    <!-- Courses -->
+    <h2 class="section-title">
+        <span class="st-icon" style="background:linear-gradient(135deg,#d1fae5,#a7f3d0);color:#059669;">
+            <i class="fas fa-book-open"></i></span> My Courses</h2>
+    {% if courses %}
+    <div class="course-grid">
+        {% for course in courses %}
+        <div class="course-card scroll-reveal">
+            <div class="course-card-header">
+                <h3>{{ course.course_name }}</h3>
+                <span class="cc-code">{{ course.course_code }}</span>
+                <span class="cc-students"><i class="fas fa-users me-1"></i>{{ course.students.count }}</span>
+            </div>
+            <div class="course-card-body">
+                <div class="course-actions">
+                    <a href="{% url 'enter_grades' course.id %}" class="ca-btn grade-enter">
+                        <i class="fas fa-pen"></i> Enter Grades
+                    </a>
+                    <a href="{% url 'view_grades' course.id %}" class="ca-btn grade-view">
+                        <i class="fas fa-eye"></i> View Grades
+                    </a>
+                    <a href="{% url 'mark_attendance' course.id %}" class="ca-btn att-mark">
+                        <i class="fas fa-check-circle"></i> Mark Attendance
+                    </a>
+                    <a href="{% url 'view_attendance' course.id %}" class="ca-btn att-view">
+                        <i class="fas fa-chart-bar"></i> Attendance
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state scroll-reveal"><i class="fas fa-book-open"></i><p>No courses assigned yet</p></div>
+    {% endif %}
+</div>
+{% endblock %}
+
+

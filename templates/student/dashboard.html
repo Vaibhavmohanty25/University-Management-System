@@ -1,0 +1,302 @@
+{% extends "base.html" %}
+{% block title %}Student Dashboard - UMS{% endblock %}
+{% block extra_css %}
+<style>
+    .student-hero {
+        background: linear-gradient(135deg, #0c4a6e 0%, #0369a1 30%, #0284c7 60%, #38bdf8 100%);
+        border-radius: 28px; padding: 48px; color: white; position: relative;
+        overflow: hidden; margin-bottom: 36px;
+    }
+    .student-hero::before {
+        content: ''; position: absolute; top: -80px; right: -60px;
+        width: 260px; height: 260px; border-radius: 50%;
+        background: rgba(255,255,255,0.06); animation: orbFloat 8s ease-in-out infinite;
+    }
+    .student-hero h1 { font-weight: 800; font-size: 2rem; margin-bottom: 6px; position: relative; z-index: 1; }
+    .student-hero p { opacity: 0.85; font-size: 1rem; position: relative; z-index: 1; }
+    .info-pills { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; position: relative; z-index: 1; }
+    .info-pill {
+        background: rgba(255,255,255,0.15); backdrop-filter: blur(8px);
+        border: 1px solid rgba(255,255,255,0.2); border-radius: 50px;
+        padding: 8px 18px; font-size: 0.84rem; color: white;
+        display: flex; align-items: center; gap: 8px;
+    }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 36px; }
+    .stat-card {
+        background: white; border-radius: 22px; padding: 26px;
+        box-shadow: 0 8px 30px rgba(0,0,0,0.06); transition: var(--transition);
+        border: 1px solid rgba(0,0,0,0.04); position: relative; overflow: hidden;
+    }
+    .stat-card:hover { transform: translateY(-5px); box-shadow: 0 16px 45px rgba(0,0,0,0.1); }
+    .stat-card .stat-icon {
+        width: 52px; height: 52px; border-radius: 14px; display: flex;
+        align-items: center; justify-content: center; font-size: 1.2rem; margin-bottom: 14px;
+    }
+    .stat-card .stat-number { font-size: 2rem; font-weight: 800; color: var(--dark); }
+    .stat-card .stat-label { color: var(--gray); font-size: 0.82rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px; }
+    .s-blue .stat-icon { background: linear-gradient(135deg,#dbeafe,#bfdbfe); color: #2563eb; }
+    .s-green .stat-icon { background: linear-gradient(135deg,#d1fae5,#a7f3d0); color: #059669; }
+    .s-purple .stat-icon { background: linear-gradient(135deg,#ede9fe,#ddd6fe); color: #7c3aed; }
+    .s-amber .stat-icon { background: linear-gradient(135deg,#fef3c7,#fde68a); color: #d97706; }
+
+    .section-title {
+        font-weight: 800; font-size: 1.4rem; color: var(--dark); margin-bottom: 22px;
+        display: flex; align-items: center; gap: 12px;
+    }
+    .section-title .st-icon {
+        width: 38px; height: 38px; border-radius: 12px; display: flex;
+        align-items: center; justify-content: center; font-size: 0.95rem;
+    }
+
+    /* Courses Table */
+    .table-card {
+        background: white; border-radius: 22px; overflow: hidden;
+        box-shadow: 0 8px 30px rgba(0,0,0,0.06); margin-bottom: 36px;
+    }
+    .table-card table { width: 100%; border-collapse: collapse; }
+    .table-card th {
+        background: #f8fafc; padding: 16px 22px; font-weight: 700; font-size: 0.82rem;
+        text-transform: uppercase; letter-spacing: 0.5px; color: var(--gray);
+        text-align: left; border-bottom: 2px solid #f1f5f9;
+    }
+    .table-card td {
+        padding: 16px 22px; font-size: 0.92rem; color: var(--dark);
+        border-bottom: 1px solid #f1f5f9; vertical-align: middle;
+    }
+    .table-card tr { transition: var(--transition); }
+    .table-card tbody tr:hover { background: #f8fafc; }
+    .course-name { font-weight: 700; color: var(--dark); }
+    .course-code {
+        display: inline-block; background: #eef2ff; color: #4f46e5;
+        padding: 3px 10px; border-radius: 8px; font-size: 0.78rem; font-weight: 600;
+    }
+    .teacher-name { color: var(--gray); font-size: 0.88rem; }
+    .progress-wrap { display: flex; align-items: center; gap: 12px; }
+    .progress-bar-sm { flex: 1; height: 8px; background: #f1f5f9; border-radius: 8px; overflow: hidden; }
+    .progress-bar-sm .fill {
+        height: 100%; border-radius: 8px; transition: width 1.2s var(--ease-bounce);
+        background: linear-gradient(90deg, #3b82f6, #60a5fa);
+    }
+    .progress-bar-sm .fill.good { background: linear-gradient(90deg, #10b981, #34d399); }
+    .progress-bar-sm .fill.warn { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+    .progress-bar-sm .fill.danger { background: linear-gradient(90deg, #ef4444, #f87171); }
+    .progress-pct { font-weight: 700; font-size: 0.85rem; min-width: 45px; text-align: right; }
+
+    /* Grades Table */
+    .grade-badge {
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 38px; height: 38px; border-radius: 10px; font-weight: 800; font-size: 0.9rem;
+    }
+    .grade-A { background: #dcfce7; color: #16a34a; }
+    .grade-B { background: #dbeafe; color: #2563eb; }
+    .grade-C { background: #fef3c7; color: #d97706; }
+    .grade-D { background: #fee2e2; color: #ef4444; }
+    .grade-F { background: #dc2626; color: white; }
+
+    /* Timetable */
+    .tt-day-block { margin-bottom: 20px; }
+    .tt-day-header {
+        font-weight: 700; font-size: 0.95rem; color: var(--primary);
+        padding: 10px 20px; background: #eef2ff; border-radius: 14px 14px 0 0;
+        display: flex; align-items: center; gap: 10px;
+    }
+    .tt-entries {
+        background: white; border-radius: 0 0 14px 14px; border: 1px solid #f1f5f9;
+        border-top: 0; overflow: hidden;
+    }
+    .tt-entry {
+        padding: 14px 20px; display: flex; align-items: center; gap: 16px;
+        border-bottom: 1px solid #f1f5f9; transition: var(--transition);
+    }
+    .tt-entry:last-child { border-bottom: 0; }
+    .tt-entry:hover { background: #f8fafc; }
+    .tt-time {
+        font-weight: 700; font-size: 0.85rem; color: var(--primary);
+        min-width: 120px; display: flex; align-items: center; gap: 6px;
+    }
+    .tt-course { font-weight: 600; flex: 1; }
+    .tt-room {
+        background: #f1f5f9; padding: 4px 12px; border-radius: 8px;
+        font-size: 0.8rem; font-weight: 600; color: var(--gray);
+    }
+
+    /* Announcements */
+    .announce-card {
+        background: white; border-radius: 18px; padding: 22px 26px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.04); border-left: 4px solid;
+        transition: var(--transition); margin-bottom: 14px;
+    }
+    .announce-card:hover { transform: translateX(4px); box-shadow: 0 8px 30px rgba(0,0,0,0.08); }
+    .announce-card.p-LOW { border-color: #22c55e; }
+    .announce-card.p-MEDIUM { border-color: #f59e0b; }
+    .announce-card.p-HIGH { border-color: #ef4444; }
+    .announce-card.p-URGENT { border-color: #dc2626; }
+    .announce-card h4 { font-weight: 700; font-size: 0.95rem; color: var(--dark); margin-bottom: 6px; }
+    .announce-card p { color: var(--gray); font-size: 0.86rem; margin: 0 0 8px; }
+    .announce-card .meta { font-size: 0.78rem; color: var(--gray-light); }
+    .badge-pill { display: inline-block; padding: 3px 10px; border-radius: 8px; font-size: 0.7rem; font-weight: 700; }
+    .badge-urgent { background: #dc2626; color: white; }
+    .badge-high { background: #fee2e2; color: #dc2626; }
+    .badge-medium { background: #fef3c7; color: #d97706; }
+    .badge-low { background: #dcfce7; color: #16a34a; }
+
+    .empty-state {
+        text-align: center; padding: 48px 24px; background: white;
+        border-radius: 22px; box-shadow: 0 8px 30px rgba(0,0,0,0.04);
+    }
+    .empty-state i { font-size: 3rem; color: var(--gray-light); margin-bottom: 16px; }
+    .empty-state p { color: var(--gray); }
+
+    @media (max-width: 768px) {
+        .student-hero { padding: 32px 24px; }
+        .stats-grid { grid-template-columns: repeat(2, 1fr); }
+        .table-card { overflow-x: auto; }
+    }
+</style>
+{% endblock %}
+{% block content %}
+<div class="stagger-children">
+    <!-- Hero -->
+    <div class="student-hero">
+        <h1><i class="fas fa-graduation-cap me-2"></i>Welcome, {{ student.user.username }}!</h1>
+        <p>Here's your academic overview at a glance</p>
+        <div class="info-pills">
+            <span class="info-pill"><i class="fas fa-id-badge"></i> {{ student.roll_number }}</span>
+            <span class="info-pill"><i class="fas fa-building"></i> {{ student.department }}</span>
+            <span class="info-pill"><i class="fas fa-layer-group"></i> Semester {{ student.semester }}</span>
+        </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid">
+        <div class="stat-card s-blue scroll-reveal">
+            <div class="stat-icon"><i class="fas fa-book-open"></i></div>
+            <div class="stat-number counter" data-target="{{ stats.total_courses }}">0</div>
+            <div class="stat-label">Enrolled Courses</div>
+        </div>
+        <div class="stat-card s-green scroll-reveal">
+            <div class="stat-icon"><i class="fas fa-chart-line"></i></div>
+            <div class="stat-number counter" data-target="{{ stats.total_grades }}">0</div>
+            <div class="stat-label">Grades Received</div>
+        </div>
+        <div class="stat-card s-purple scroll-reveal">
+            <div class="stat-icon"><i class="fas fa-star"></i></div>
+            <div class="stat-number">{{ stats.avg_marks }}</div>
+            <div class="stat-label">Average Marks</div>
+        </div>
+        <div class="stat-card s-amber scroll-reveal">
+            <div class="stat-icon"><i class="fas fa-calendar-check"></i></div>
+            <div class="stat-number counter" data-target="{{ stats.total_attendance }}">0</div>
+            <div class="stat-label">Attendance Records</div>
+        </div>
+    </div>
+
+    <!-- Courses & Attendance -->
+    <h2 class="section-title">
+        <span class="st-icon" style="background:linear-gradient(135deg,#dbeafe,#bfdbfe);color:#2563eb;">
+            <i class="fas fa-book-open"></i></span> My Courses</h2>
+    {% if courses %}
+    <div class="table-card scroll-reveal">
+        <table>
+            <thead>
+                <tr><th>Course</th><th>Code</th><th>Teacher</th><th>Attendance</th></tr>
+            </thead>
+            <tbody>
+                {% for ca in course_attendance %}
+                <tr>
+                    <td class="course-name">{{ ca.course.course_name }}</td>
+                    <td><span class="course-code">{{ ca.course.course_code }}</span></td>
+                    <td class="teacher-name">{{ ca.course.teacher.user.username|default:"N/A" }}</td>
+                    <td>
+                        <div class="progress-wrap">
+                            <div class="progress-bar-sm">
+                                <div class="fill {% if ca.attendance_percentage >= 75 %}good{% elif ca.attendance_percentage >= 50 %}warn{% else %}danger{% endif %}"
+                                     style="width: {{ ca.attendance_percentage|stringformat:'d' }}%;"></div>
+                            </div>
+                            <span class="progress-pct">{{ ca.attendance_percentage }}%</span>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state scroll-reveal"><i class="fas fa-book-open"></i><p>No courses enrolled yet</p></div>
+    {% endif %}
+
+    <!-- Grades -->
+    <h2 class="section-title">
+        <span class="st-icon" style="background:linear-gradient(135deg,#ede9fe,#ddd6fe);color:#7c3aed;">
+            <i class="fas fa-award"></i></span> My Grades</h2>
+    {% if grades %}
+    <div class="table-card scroll-reveal">
+        <table>
+            <thead>
+                <tr><th>Course</th><th>Marks</th><th>Grade</th></tr>
+            </thead>
+            <tbody>
+                {% for g in grades %}
+                <tr>
+                    <td class="course-name">{{ g.course.course_name }}</td>
+                    <td><strong>{{ g.marks }}</strong></td>
+                    <td>
+                        <span class="grade-badge grade-{{ g.grade|first }}">{{ g.grade }}</span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state scroll-reveal"><i class="fas fa-award"></i><p>No grades available yet</p></div>
+    {% endif %}
+
+    <!-- Timetable -->
+    <h2 class="section-title">
+        <span class="st-icon" style="background:linear-gradient(135deg,#fce7f3,#fbcfe8);color:#db2777;">
+            <i class="fas fa-calendar-alt"></i></span> My Timetable</h2>
+    {% if timetable_by_day %}
+    {% for day in timetable_by_day %}
+    <div class="tt-day-block scroll-reveal">
+        <div class="tt-day-header"><i class="fas fa-calendar-day"></i> {{ day.day_name }}</div>
+        <div class="tt-entries">
+            {% for entry in day.entries %}
+            <div class="tt-entry">
+                <span class="tt-time"><i class="fas fa-clock"></i> {{ entry.start_time|time:"H:i" }} - {{ entry.end_time|time:"H:i" }}</span>
+                <span class="tt-course">{{ entry.course.course_name }}</span>
+                {% if entry.room %}<span class="tt-room"><i class="fas fa-door-open me-1"></i>{{ entry.room }}</span>{% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endfor %}
+    {% else %}
+    <div class="empty-state scroll-reveal"><i class="fas fa-calendar-alt"></i><p>No timetable entries yet</p></div>
+    {% endif %}
+
+    <!-- Announcements -->
+    <h2 class="section-title" style="margin-top: 10px;">
+        <span class="st-icon" style="background:linear-gradient(135deg,#fef3c7,#fde68a);color:#d97706;">
+            <i class="fas fa-bullhorn"></i></span> Announcements</h2>
+    {% if announcements %}
+    {% for ann in announcements %}
+    <div class="announce-card p-{{ ann.priority }} scroll-reveal">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+            <h4 style="margin:0;flex:1;">{{ ann.title }}</h4>
+            <span class="badge-pill {% if ann.priority == 'URGENT' %}badge-urgent{% elif ann.priority == 'HIGH' %}badge-high{% elif ann.priority == 'MEDIUM' %}badge-medium{% else %}badge-low{% endif %}">{{ ann.get_priority_display }}</span>
+        </div>
+        <p>{{ ann.content|truncatewords:40 }}</p>
+        <div class="meta">
+            <i class="fas fa-user me-1"></i>{{ ann.author.username }}
+            {% if ann.course %} &middot; <i class="fas fa-book me-1"></i>{{ ann.course.course_name }}{% endif %}
+            &middot; <i class="fas fa-clock me-1"></i>{{ ann.created_at|timesince }} ago
+        </div>
+    </div>
+    {% endfor %}
+    {% else %}
+    <div class="empty-state scroll-reveal"><i class="fas fa-bullhorn"></i><p>No announcements</p></div>
+    {% endif %}
+</div>
+{% endblock %}

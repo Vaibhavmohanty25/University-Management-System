@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+{% block title %}Mark Attendance - {{ course.course_name }} - UMS{% endblock %}
+{% block extra_css %}
+<style>
+    .page-header {
+        background: linear-gradient(135deg, #064e3b, #047857, #10b981);
+        border-radius: 28px; padding: 40px 44px; color: white; margin-bottom: 32px;
+        position: relative; overflow: hidden;
+    }
+    .page-header::before {
+        content: ''; position: absolute; top: -60px; right: -40px;
+        width: 220px; height: 220px; border-radius: 50%;
+        background: rgba(255,255,255,0.06); animation: orbFloat 8s ease-in-out infinite;
+    }
+    .page-header h1 { font-weight: 800; font-size: 1.8rem; margin-bottom: 6px; position: relative; z-index: 1; }
+    .page-header p { opacity: 0.85; position: relative; z-index: 1; }
+    .info-chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; position: relative; z-index: 1; }
+    .chip {
+        background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.2);
+        padding: 6px 16px; border-radius: 50px; font-size: 0.82rem; color: white;
+    }
+
+    .form-card {
+        background: white; border-radius: 22px; overflow: hidden;
+        box-shadow: 0 8px 30px rgba(0,0,0,0.06);
+    }
+    .date-picker-row {
+        padding: 24px 28px; background: #f0fdf4; border-bottom: 2px solid #dcfce7;
+        display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+    }
+    .date-picker-row label { font-weight: 700; color: var(--dark); font-size: 0.9rem; }
+    .date-picker-row input[type="date"] {
+        padding: 10px 16px; border: 2px solid #a7f3d0; border-radius: 12px;
+        font-size: 0.92rem; font-family: 'Inter', sans-serif; transition: var(--transition);
+    }
+    .date-picker-row input:focus { border-color: #059669; box-shadow: 0 0 0 3px rgba(5,150,105,0.15); outline: none; }
+
+    .form-card table { width: 100%; border-collapse: collapse; }
+    .form-card th {
+        background: #f8fafc; padding: 16px 22px; font-weight: 700; font-size: 0.82rem;
+        text-transform: uppercase; letter-spacing: 0.5px; color: var(--gray);
+        text-align: left; border-bottom: 2px solid #f1f5f9;
+    }
+    .form-card td { padding: 14px 22px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+    .form-card tbody tr { transition: var(--transition); }
+    .form-card tbody tr:hover { background: #f8fafc; }
+    .student-name { font-weight: 700; color: var(--dark); }
+    .student-roll { font-size: 0.82rem; color: var(--gray); }
+
+    .status-pills { display: flex; gap: 8px; }
+    .status-pill {
+        position: relative; cursor: pointer;
+    }
+    .status-pill input { position: absolute; opacity: 0; width: 0; height: 0; }
+    .status-pill .pill-label {
+        display: inline-flex; align-items: center; gap: 6px;
+        padding: 8px 18px; border-radius: 50px; font-weight: 600; font-size: 0.82rem;
+        border: 2px solid #e2e8f0; background: white; transition: var(--transition);
+        cursor: pointer;
+    }
+    .status-pill input:checked + .pill-label.present { background: #dcfce7; border-color: #22c55e; color: #16a34a; }
+    .status-pill input:checked + .pill-label.absent { background: #fee2e2; border-color: #ef4444; color: #dc2626; }
+    .status-pill input:checked + .pill-label.late { background: #fef3c7; border-color: #f59e0b; color: #d97706; }
+    .status-pill .pill-label:hover { border-color: #94a3b8; }
+
+    .form-actions {
+        padding: 24px 28px; display: flex; gap: 14px; background: #f8fafc;
+        border-top: 2px solid #f1f5f9;
+    }
+    .btn-submit {
+        padding: 13px 32px; background: linear-gradient(135deg, #059669, #047857);
+        color: white; border: none; border-radius: 14px; font-weight: 700; font-size: 0.95rem;
+        cursor: pointer; transition: var(--transition);
+    }
+    .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(5,150,105,0.35); }
+    .btn-back {
+        padding: 13px 28px; background: #f1f5f9; color: var(--dark);
+        border: none; border-radius: 14px; font-weight: 600; font-size: 0.95rem;
+        text-decoration: none; display: inline-flex; align-items: center; gap: 8px;
+        transition: var(--transition);
+    }
+    .btn-back:hover { background: #e2e8f0; }
+
+    .quick-all {
+        padding: 16px 28px; display: flex; gap: 10px; align-items: center;
+        border-bottom: 1px solid #f1f5f9;
+    }
+    .quick-btn {
+        padding: 6px 16px; border-radius: 8px; border: 2px solid #e2e8f0;
+        font-weight: 600; font-size: 0.78rem; cursor: pointer; transition: var(--transition);
+        background: white;
+    }
+    .quick-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .quick-label { font-weight: 600; font-size: 0.82rem; color: var(--gray); }
+</style>
+{% endblock %}
+{% block content %}
+<div class="stagger-children">
+    <div class="page-header">
+        <h1><i class="fas fa-check-circle me-2"></i>Mark Attendance</h1>
+        <p>Record daily attendance for your students</p>
+        <div class="info-chips">
+            <span class="chip"><i class="fas fa-book me-1"></i> {{ course.course_name }}</span>
+            <span class="chip"><i class="fas fa-hashtag me-1"></i> {{ course.course_code }}</span>
+            <span class="chip"><i class="fas fa-users me-1"></i> {{ students.count }} Students</span>
+        </div>
+    </div>
+
+    <form method="POST">
+        {% csrf_token %}
+        <div class="form-card scroll-reveal">
+            <div class="date-picker-row">
+                <label><i class="fas fa-calendar me-2"></i>Attendance Date:</label>
+                {{ form.date }}
+            </div>
+            <div class="quick-all">
+                <span class="quick-label">Quick Select:</span>
+                <button type="button" class="quick-btn" onclick="selectAll('P')">All Present</button>
+                <button type="button" class="quick-btn" onclick="selectAll('A')">All Absent</button>
+                <button type="button" class="quick-btn" onclick="selectAll('L')">All Late</button>
+            </div>
+            <table>
+                <thead>
+                    <tr><th>#</th><th>Student</th><th>Roll No.</th><th>Status</th></tr>
+                </thead>
+                <tbody>
+                    {% for student in students %}
+                    <tr>
+                        <td style="font-weight:600;color:var(--gray);">{{ forloop.counter }}</td>
+                        <td class="student-name">{{ student.user.username }}</td>
+                        <td class="student-roll">{{ student.roll_number }}</td>
+                        <td>
+                            <div class="status-pills">
+                                <label class="status-pill">
+                                    <input type="radio" name="attendance_{{ student.id }}" value="P" checked>
+                                    <span class="pill-label present"><i class="fas fa-check"></i> Present</span>
+                                </label>
+                                <label class="status-pill">
+                                    <input type="radio" name="attendance_{{ student.id }}" value="A">
+                                    <span class="pill-label absent"><i class="fas fa-times"></i> Absent</span>
+                                </label>
+                                <label class="status-pill">
+                                    <input type="radio" name="attendance_{{ student.id }}" value="L">
+                                    <span class="pill-label late"><i class="fas fa-clock"></i> Late</span>
+                                </label>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <div class="form-actions">
+                <button type="submit" class="btn-submit"><i class="fas fa-save me-2"></i>Save Attendance</button>
+                <a href="{% url 'teacher_dashboard' %}" class="btn-back"><i class="fas fa-arrow-left"></i> Back</a>
+            </div>
+        </div>
+    </form>
+</div>
+
+<script>
+function selectAll(status) {
+    document.querySelectorAll(`input[type="radio"][value="${status}"]`).forEach(r => r.checked = true);
+}
+</script>
+{% endblock %}
